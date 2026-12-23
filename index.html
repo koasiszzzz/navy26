@@ -1,155 +1,171 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-    <!-- fresh-guard v3 (2026-10-21) — 배포 직후에도 강력 새로고침 없이 새 화면을 보이게 한다.
-         GitHub Pages 는 HTML 을 max-age=600 으로 준다. 브라우저도, GitHub 앞단 캐시(Fastly)도 그동안 옛 HTML 을 줄 수 있다
-         (Cloudflare 는 HTML 을 캐시하지 않는다 — cf-cache-status: DYNAMIC 실측).
-         여기서 하는 일: 지금 화면의 Last-Modified(document.lastModified)와 서버의 최신 값(HEAD)을 비교해,
-         서버 쪽이 새로우면 「?_fg=<판>」을 붙인 주소로 한 번 옮겨 간다. 질의가 붙은 주소는 브라우저 캐시에도 Fastly 캐시에도
-         없어 반드시 새 판이 온다(실측 x-cache: MISS). 붙은 _fg 는 새 화면이 뜨자마자 주소창에서 지운다. 같은 판으로 두 번 돌지 않는다.
-         v2: 열 때만이 아니라 앱 안 메뉴 이동(pushState·hashchange·popstate) 때도 15초에 한 번까지 다시 잰다(열어 둔 탭).
-         v3: location.reload() 대신 질의 붙은 주소로 — reload 가 Fastly 에 남은 옛 판을 다시 받아 멈추던 것(10-21 build-data 강의안).
-         탭 전환·포커스로는 옮기지 않는다(입력 유실). ETag 는 Cloudflare 가 지워서 쓸 수 없다. 원본: dreamit-1000/scripts/fresh-guard/guard.html -->
-    <script>(function(){try{var L=location,P='_fg',h=window.history,q=L.search;if(/[?&]_fg=/.test(q)&&h&&h.replaceState){q=q.replace(/([?&])_fg=[^&]*&?/,'$1').replace(/[?&]$/,'');h.replaceState(h.state,'',L.pathname+q+L.hash);}var d=Date.parse(document.lastModified),u=L.pathname+L.search,k='__fresh_guard',t=0;if(!d||!window.fetch||!window.sessionStorage)return;var g=function(s,v){return s+(s.indexOf('?')<0?'?':'&')+P+'='+v;};var c=function(){var n=Date.now();if(n-t<15000)return;t=n;fetch(g(u,n),{method:'HEAD',cache:'no-store'}).then(function(r){var lm=r.headers.get('last-modified'),f=lm&&Date.parse(lm);if(!f||f<=d+1000)return;if(sessionStorage.getItem(k)===lm)return;sessionStorage.setItem(k,lm);L.replace(g(L.pathname+L.search,f)+L.hash);})['catch'](function(){});};c();var p=h&&h.pushState;if(p)h.pushState=function(){var x=p.apply(this,arguments);c();return x;};addEventListener('hashchange',c);addEventListener('popstate',c);}catch(e){}})();</script>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Quiet Pages — 개발과 일상에 대한 블로그</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>초록안부 | 식물 선물 가게</title>
+  <meta name="description" content="집들이, 생일, 개업 선물로 좋은 식물과 화분, 가드닝 도구를 파는 초록안부입니다.">
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="site">
-    <div class="container site__inner">
-      <a href="#" class="site__title">Quiet Pages</a>
-      <p class="site__tagline">개발과 일상에 대한 짧은 기록</p>
-      <nav class="site__nav">
-        <a href="#" class="is-active">전체</a>
-        <a href="#">개발</a>
-        <a href="#">디자인</a>
-        <a href="#">에세이</a>
-        <a href="#">서평</a>
-      </nav>
+  <!-- ========== 머리글: 로고 · 검색 · 회원 메뉴 · 장바구니 ========== -->
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="logo" href="#/"><img src="img/favicon.svg" alt="" width="34" height="34">초록안부</a>
+
+      <form class="search" id="search-form" role="search">
+        <label class="sr-only" for="search-input">상품 검색</label>
+        <input id="search-input" type="search" placeholder="상품 이름이나 받는 분을 검색하세요" autocomplete="off">
+        <button type="submit">검색</button>
+      </form>
+
+      <div class="header-links">
+        <span id="account-links"></span>
+        <a href="#/cart">장바구니 <span class="cart-count" id="cart-count">0</span></a>
+      </div>
     </div>
+
+    <!-- 분류 메뉴는 script.js 의 CATEGORIES 배열로 만들어집니다 -->
+    <nav class="site-nav" aria-label="상품 분류">
+      <ul class="wrap" id="category-nav"></ul>
+    </nav>
   </header>
 
-  <div class="container layout">
-    <main class="posts">
-      <article class="featured">
-        <a class="featured__thumb" href="#"><img src="img-1-react.svg" alt="React 컴포넌트 설계" loading="lazy"/></a>
-        <div>
-          <span class="cat">개발</span>
-          <h2><a href="#">React 컴포넌트 설계, 결국 가장 중요한 건 “경계”다</a></h2>
-          <p>책임의 경계가 명확한 컴포넌트는 테스트하기 쉽고 오래 살아남는다. 5년간 디자인 시스템을 운영하며 배운 것들.</p>
-          <div class="byline">
-            <div class="avatar">JL</div>
-            <span>이지수 · 2026.05.20 · 8분 읽기</span>
+  <main id="main">
+    <!-- ========== 첫 화면 ========== -->
+    <section class="view" data-view="home" hidden>
+      <h1 class="sr-only" tabindex="-1">초록안부, 식물 선물 가게</h1>
+
+      <div class="wrap">
+        <div class="slider" id="slider" role="group" aria-label="추천 선물 슬라이드">
+          <article class="slide is-active">
+            <img src="img/slide-1.svg" alt="선물 리본을 묶은 몬스테라 화분과 선물 상자" width="1600" height="700">
+            <div class="slide-text on-dark">
+              <h2>집들이 선물,<br>오래 두고 보는 걸로</h2>
+              <p>거실에 놓기 좋은 관엽식물을 골라 보세요.</p>
+              <a class="btn btn-coral" href="#/products?cat=관엽식물">관엽식물 보기</a>
+            </div>
+          </article>
+          <article class="slide">
+            <img src="img/slide-2.svg" alt="작은 화분에 심은 선인장과 에케베리아, 스투키" width="1600" height="700">
+            <div class="slide-text">
+              <h2>책상 한쪽에 두는<br>작은 축하</h2>
+              <p>물을 자주 주지 않아도 되는 다육과 선인장입니다.</p>
+              <a class="btn btn-navy" href="#/products?cat=다육·선인장">다육·선인장 보기</a>
+            </div>
+          </article>
+          <article class="slide">
+            <img src="img/slide-3.svg" alt="크기가 다른 토분과 리본을 묶은 도자기 화분" width="1600" height="700">
+            <div class="slide-text">
+              <h2>이미 식물이 있는<br>분에게는 화분을</h2>
+              <p>키우던 식물에 새 집을 선물하세요.</p>
+              <a class="btn btn-navy" href="#/products?cat=화분">화분 보기</a>
+            </div>
+          </article>
+          <article class="slide">
+            <img src="img/slide-4.svg" alt="물뿌리개와 모종삽, 스투키 화분" width="1600" height="700">
+            <div class="slide-text">
+              <h2>식물을 막 시작한<br>친구에게</h2>
+              <p>매일 손이 가는 가드닝 도구를 모았습니다.</p>
+              <a class="btn btn-navy" href="#/products?cat=가드닝 도구">가드닝 도구 보기</a>
+            </div>
+          </article>
+        </div>
+        <div class="slider-controls">
+          <div class="dots" id="slider-dots"></div>
+          <button type="button" class="link-btn" id="slider-toggle">슬라이드 멈추기</button>
+        </div>
+      </div>
+
+      <div class="wrap block">
+        <div class="block-head">
+          <h2>누구에게 보내세요?</h2>
+          <a href="#/products">전체 상품 보기</a>
+        </div>
+        <ul class="product-grid" id="home-products"></ul>
+      </div>
+
+      <div class="wrap block">
+        <div class="membership">
+          <div>
+            <h2>가입하면 <span id="join-point-text"></span>,<br>살수록 적립률이 올라갑니다</h2>
+            <p>누적 구매 금액에 따라 등급이 자동으로 바뀝니다. 포인트는 주문할 때 1P를 1원으로 쓸 수 있습니다.</p>
           </div>
+          <ol class="grade-list" id="grade-list"></ol>
         </div>
-      </article>
+      </div>
+    </section>
 
-      <article class="post">
-        <a class="post__thumb" href="#"><img src="img-2-cafe.svg" alt="카페에서 코드 쓰는 풍경" loading="lazy"/></a>
-        <div>
-          <span class="cat">에세이</span>
-          <h3><a href="#">조용한 도시의 카페에서 코드를 쓰는 일</a></h3>
-          <p>창문 너머로 천천히 흐르는 풍경을 보며 깊은 작업을 한다. 어쩌면 이게 내가 매일 출근하는 이유.</p>
-          <div class="byline">
-            <div class="avatar">JL</div>
-            <span>이지수 · 2026.05.16 · 4분 읽기</span>
-          </div>
-        </div>
-      </article>
+    <!-- ========== 상품 목록 ========== -->
+    <section class="view wrap" data-view="products" hidden>
+      <h1 id="products-title" tabindex="-1">전체 상품</h1>
+      <p class="result-count" id="products-count" aria-live="polite"></p>
+      <ul class="filters" id="products-filters" aria-label="분류 필터"></ul>
+      <ul class="product-grid" id="products-list"></ul>
+      <div class="empty" id="products-empty" hidden></div>
+    </section>
 
-      <article class="post">
-        <a class="post__thumb" href="#"><img src="img-3-design-system.svg" alt="디자인 시스템 토큰" loading="lazy"/></a>
-        <div>
-          <span class="cat">디자인</span>
-          <h3><a href="#">디자인 시스템을 살아 있게 만드는 다섯 가지 습관</a></h3>
-          <p>토큰을 만들고, 컴포넌트를 만들고, 끝. 가 아니라 매주 챙겨야 할 작은 의식에 대한 이야기.</p>
-          <div class="byline">
-            <div class="avatar">MK</div>
-            <span>김민준 · 2026.05.12 · 6분 읽기</span>
-          </div>
-        </div>
-      </article>
+    <!-- ========== 상품 상세 ========== -->
+    <section class="view wrap" data-view="product" hidden></section>
 
-      <article class="post">
-        <a class="post__thumb" href="#"><img src="img-4-book.svg" alt="Tidy First 책 표지" loading="lazy"/></a>
-        <div>
-          <span class="cat">서평</span>
-          <h3><a href="#">『Tidy First?』 — 더 쉬운 변화를 위한 작은 정리</a></h3>
-          <p>리팩토링이 아니라 “정리”라고 부르는 작은 행동들이 코드베이스를 바꾸는 방식.</p>
-          <div class="byline">
-            <div class="avatar">YH</div>
-            <span>한유진 · 2026.05.08 · 5분 읽기</span>
-          </div>
-        </div>
-      </article>
+    <!-- ========== 장바구니 ========== -->
+    <section class="view wrap" data-view="cart" hidden></section>
 
-      <article class="post">
-        <a class="post__thumb" href="#"><img src="img-5-darkmode.svg" alt="라이트/다크 모드 비교" loading="lazy"/></a>
-        <div>
-          <span class="cat">개발</span>
-          <h3><a href="#">CSS 변수만으로 다크 모드 만들기 — 그리고 자주 빠지는 함정</a></h3>
-          <p>색만 바꾸면 되는 게 아니라는 걸 깨닫기까지 두 번의 리디자인이 필요했다.</p>
-          <div class="byline">
-            <div class="avatar">SP</div>
-            <span>박서연 · 2026.05.03 · 7분 읽기</span>
-          </div>
-        </div>
-      </article>
+    <!-- ========== 주문서 (체험 결제) ========== -->
+    <section class="view wrap" data-view="checkout" hidden></section>
 
-      <nav class="pager">
-        <a class="pager__btn is-disabled">←</a>
-        <span class="pager__num is-active">1</span>
-        <a class="pager__num" href="#">2</a>
-        <a class="pager__num" href="#">3</a>
-        <a class="pager__num" href="#">4</a>
-        <a class="pager__btn" href="#">→</a>
-      </nav>
-    </main>
+    <!-- ========== 주문 완료 · 주문 상세 ========== -->
+    <section class="view wrap" data-view="order" hidden></section>
 
-    <aside class="side">
-      <section class="widget">
-        <h4>소개</h4>
-        <p>네 명의 메이커가 함께 운영하는 작은 블로그입니다. 코드, 디자인, 그리고 그 사이의 이야기.</p>
-      </section>
+    <!-- ========== 로그인 ========== -->
+    <section class="view wrap narrow" data-view="login" hidden>
+      <h1 tabindex="-1">로그인</h1>
+      <form id="login-form" class="form" novalidate>
+        <label>이메일<input name="email" type="email" autocomplete="username"></label>
+        <label>비밀번호<input name="password" type="password" autocomplete="current-password"></label>
+        <p class="form-error" role="alert"></p>
+        <button class="btn btn-navy btn-wide" type="submit">로그인</button>
+      </form>
+      <p class="form-foot">아직 회원이 아니신가요? <a id="to-join" href="#/join">회원가입</a></p>
+    </section>
 
-      <section class="widget">
-        <h4>인기 글</h4>
-        <ol class="rank">
-          <li><a href="#">React 컴포넌트 설계, 결국 가장 중요한 건 “경계”다</a></li>
-          <li><a href="#">디자인 시스템을 살아 있게 만드는 다섯 가지 습관</a></li>
-          <li><a href="#">CSS 변수만으로 다크 모드 만들기</a></li>
-          <li><a href="#">조용한 도시의 카페에서 코드를 쓰는 일</a></li>
-        </ol>
-      </section>
+    <!-- ========== 회원가입 ========== -->
+    <section class="view wrap narrow" data-view="join" hidden>
+      <h1 tabindex="-1">회원가입</h1>
+      <p class="notice">연습용 쇼핑몰입니다. 평소에 쓰는 비밀번호는 입력하지 마세요. 가입 정보는 지금 쓰는 브라우저에만 저장됩니다.</p>
+      <form id="join-form" class="form" novalidate>
+        <label>이름<input name="name" type="text" maxlength="20" autocomplete="name"></label>
+        <label>이메일<input name="email" type="email" maxlength="80" autocomplete="username"></label>
+        <label>비밀번호 (8자 이상)<input name="password" type="password" maxlength="64" autocomplete="new-password"></label>
+        <label>비밀번호 확인<input name="password2" type="password" maxlength="64" autocomplete="new-password"></label>
+        <p class="form-error" role="alert"></p>
+        <button class="btn btn-navy btn-wide" type="submit">가입하기</button>
+      </form>
+      <p class="form-foot">이미 회원이신가요? <a id="to-login" href="#/login">로그인</a></p>
+    </section>
 
-      <section class="widget">
-        <h4>태그</h4>
-        <div class="tags">
-          <a href="#" class="tag">#react</a>
-          <a href="#" class="tag">#typescript</a>
-          <a href="#" class="tag">#css</a>
-          <a href="#" class="tag">#design-system</a>
-          <a href="#" class="tag">#essay</a>
-          <a href="#" class="tag">#review</a>
-        </div>
-      </section>
+    <!-- ========== 마이페이지 ========== -->
+    <section class="view wrap" data-view="mypage" hidden></section>
 
-      <section class="widget widget--cta">
-        <h4>매주 한 통의 편지</h4>
-        <p>새 글이 발행될 때 메일로 받아보세요.</p>
-        <form onsubmit="event.preventDefault(); alert('샘플 폼입니다.')">
-          <input type="email" placeholder="you@example.com" />
-          <button type="submit">구독</button>
-        </form>
-      </section>
-    </aside>
-  </div>
+    <!-- ========== 없는 주소 ========== -->
+    <section class="view wrap" data-view="notfound" hidden>
+      <h1 tabindex="-1">페이지를 찾을 수 없습니다</h1>
+      <div class="empty"><p>주소가 바뀌었거나 없는 상품입니다.</p><a class="btn btn-navy" href="#/products">전체 상품 보기</a></div>
+    </section>
+  </main>
 
-  <footer class="footer">
-    <p>© <span id="year"></span> Quiet Pages · Sample by Sample Gallery</p>
+  <footer class="site-footer">
+    <div class="wrap">
+      <p class="footer-name">초록안부</p>
+      <p>식물로 안부를 전하는 선물 가게</p>
+      <p class="footer-note">교육용으로 만든 체험 쇼핑몰입니다. 실제 결제와 배송은 이루어지지 않습니다.</p>
+    </div>
   </footer>
+
+  <!-- 장바구니 담기 같은 짧은 안내가 나타나는 자리 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script src="script.js"></script>
 </body>
 </html>
